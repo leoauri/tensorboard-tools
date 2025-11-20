@@ -45,14 +45,14 @@ tbtools checkpoint inspect checkpoint.ckpt --dtypes
 
 ### TensorBoard Event Inspection
 
-Inspect TensorBoard event files:
+Inspect TensorBoard event files (pass either a directory or any file in it):
 
 ```bash
 # Inspect event files in a directory
-tbtools event inspect path/to/tensorboard/logs/
+tbtools tfevents inspect path/to/tensorboard/logs/
 
-# Inspect a specific event file (will use parent directory)
-tbtools event inspect path/to/logs/events.out.tfevents.1234567890.hostname
+# Or pass any tfevents file (inspects its parent directory)
+tbtools tfevents inspect path/to/logs/events.out.tfevents.1234567890.hostname
 ```
 
 **Output includes:**
@@ -67,20 +67,8 @@ tbtools event inspect path/to/logs/events.out.tfevents.1234567890.hostname
 tbtools checkpoint inspect runs/experiment-1/checkpoints/
 
 # Verify TensorBoard logging
-tbtools event inspect runs/experiment-1/tensorboard/
+tbtools tfevents inspect runs/experiment-1/tensorboard/
 
 # Compare checkpoint metadata with dtypes
 tbtools checkpoint inspect checkpoint-epoch=10.ckpt --dtypes
-```
-
-## Development
-
-This package is part of a uv workspace. To develop:
-
-```bash
-# From the parent project
-uv sync
-
-# Run the CLI
-tbtools --help
 ```

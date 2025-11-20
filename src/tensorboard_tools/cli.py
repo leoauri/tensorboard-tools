@@ -2,7 +2,7 @@
 
 import click
 
-from tensorboard_tools.commands import checkpoint, event
+from tensorboard_tools.commands import checkpoint, tfevents
 
 
 @click.group()
@@ -18,7 +18,7 @@ def checkpoint_group():
 
 
 @main.group()
-def event_group():
+def tfevents_group():
     """Commands for inspecting TensorBoard event files."""
     pass
 
@@ -26,12 +26,12 @@ def event_group():
 # Register checkpoint commands
 checkpoint_group.add_command(checkpoint.inspect, name="inspect")
 
-# Register event commands
-event_group.add_command(event.inspect, name="inspect")
+# Register tfevents commands
+tfevents_group.add_command(tfevents.inspect, name="inspect")
 
 # Register groups with shorter names
 main.add_command(checkpoint_group, name="checkpoint")
-main.add_command(event_group, name="event")
+main.add_command(tfevents_group, name="tfevents")
 
 
 if __name__ == "__main__":
