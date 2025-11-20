@@ -1,7 +1,21 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
 [project]
 name = "tensorboard-tools"
 version = "0.1.0"
-description = "Add your description here"
+description = "CLI tools for inspecting PyTorch Lightning checkpoints and TensorBoard event logs"
 readme = "README.md"
-requires-python = "==3.12.*"
-dependencies = []
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "click>=8.0",
+    "torch",
+    "tensorboard",
+]
+
+[project.scripts]
+tbtools = "tensorboard_tools.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/tensorboard_tools"]
