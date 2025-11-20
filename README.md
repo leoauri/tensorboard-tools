@@ -18,7 +18,7 @@ uv pip install .
 
 ## Usage
 
-The `tbtools` command provides two main subcommands for inspection:
+The `tbtools` command provides subcommands for inspecting and managing training artifacts:
 
 ### Checkpoint Inspection
 
@@ -60,6 +60,28 @@ tbtools tfevents inspect path/to/logs/events.out.tfevents.1234567890.hostname
 - Logging details (first/last step, timestamps, values)
 - File timestamps and sizes
 
+### Finding and Managing TensorBoard Runs
+
+Find TensorBoard runs and optionally filter or move them based on training progress:
+
+```bash
+# List all runs with their max steps
+tbtools tfevents find path/to/logs/
+
+# Find runs that didn't progress far (less than 1000 steps)
+tbtools tfevents find path/to/logs/ --max-steps 1000
+
+# Move incomplete runs to an archive folder
+tbtools tfevents find path/to/logs/ --max-steps 1000 --move ./archive
+```
+
+**Features:**
+- Works with any directory structure (identifies runs as directories containing event files)
+- Displays runs incrementally as they're found
+- Shows maximum training step and directory size for each run
+- Optimized to skip large runs quickly when filtering
+- Preserves directory structure when moving
+
 ## Examples
 
 ```bash
@@ -71,4 +93,7 @@ tbtools tfevents inspect runs/experiment-1/tensorboard/
 
 # Compare checkpoint metadata with dtypes
 tbtools checkpoint inspect checkpoint-epoch=10.ckpt --dtypes
+
+# Clean up failed or incomplete training runs
+tbtools tfevents find output/ --max-steps 500 --move ./archive/incomplete
 ```
