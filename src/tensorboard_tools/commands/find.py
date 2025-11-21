@@ -158,6 +158,23 @@ def find(path, max_steps, move):
             dest = move_dest / rel_path
             dest.parent.mkdir(parents=True, exist_ok=True)
 
+            # Copy any files from parent directories (e.g., config.gin)
+            # Walk up from run_dir to the search root
+            current = run_dir.parent
+            while current != path.parent and current.is_relative_to(path):
+                for item in current.iterdir():
+                    if item.is_file():
+                        # Calculate where this file should go in the destination
+                        file_rel_path = item.relative_to(path)
+                        file_dest = move_dest / file_rel_path
+
+                        # Copy if it doesn't exist yet
+                        if not file_dest.exists():
+                            file_dest.parent.mkdir(parents=True, exist_ok=True)
+                            shutil.copy2(str(item), str(file_dest))
+
+                current = current.parent
+
             try:
                 shutil.move(str(run_dir), str(dest))
                 click.echo(f"  Moved: {rel_path}")

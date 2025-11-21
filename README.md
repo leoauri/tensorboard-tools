@@ -81,6 +81,7 @@ tbtools tfevents find path/to/logs/ --max-steps 1000 --move ./archive
 - Shows maximum training step and directory size for each run
 - Optimized to skip large runs quickly when filtering
 - Preserves directory structure when moving
+- Automatically copies parent directory files (e.g., `config.gin`) to maintain context
 
 ## Examples
 
