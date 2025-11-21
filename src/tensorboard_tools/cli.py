@@ -2,7 +2,7 @@
 
 import click
 
-from tensorboard_tools.commands import checkpoint, find, tfevents
+from tensorboard_tools.commands import checkpoint, cleanup, find, tfevents
 
 
 @click.group()
@@ -33,6 +33,9 @@ tfevents_group.add_command(find.find, name="find")
 # Register groups with shorter names
 main.add_command(checkpoint_group, name="checkpoint")
 main.add_command(tfevents_group, name="tfevents")
+
+# Register standalone commands
+main.add_command(cleanup.cleanup, name="cleanup")
 
 
 if __name__ == "__main__":

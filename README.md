@@ -83,6 +83,27 @@ tbtools tfevents find path/to/logs/ --max-steps 1000 --move ./archive
 - Preserves directory structure when moving
 - Automatically copies parent directory files (e.g., `config.gin`) to maintain context
 
+### Cleaning Up Empty Directories
+
+After moving runs, clean up empty directories left behind:
+
+```bash
+# Remove empty directories
+tbtools cleanup path/to/logs/
+
+# Also remove specific files (e.g., config files) from leaf directories
+tbtools cleanup path/to/logs/ --remove "*.gin"
+
+# Remove multiple file types
+tbtools cleanup path/to/logs/ --remove "*.gin" --remove "*.yaml"
+```
+
+**Behavior:**
+- Scans tree bottom-up (deepest directories first)
+- Removes empty directories
+- Reports (but does not remove) directories containing only files
+- With `--remove`, only deletes files if *all* files in a leaf directory match the patterns (resulting in removal of the directory)
+
 ## Examples
 
 ```bash
@@ -97,4 +118,7 @@ tbtools checkpoint inspect checkpoint-epoch=10.ckpt --dtypes
 
 # Clean up failed or incomplete training runs
 tbtools tfevents find output/ --max-steps 500 --move ./archive/incomplete
+
+# Then remove empty directories and leftover config files
+tbtools cleanup output/ --remove "*.gin" --remove "hparams.yaml"
 ```
