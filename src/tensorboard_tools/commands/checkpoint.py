@@ -1,9 +1,40 @@
 """Commands for inspecting PyTorch Lightning checkpoint files."""
 
+import pickle
+import zipfile
 from pathlib import Path
 
 import click
 import torch
+
+
+class _TensorStub:
+    pass
+
+
+class _LazyUnpickler(pickle.Unpickler):
+    """Unpickler that skips tensor data, returning stubs instead.
+
+    Allows reading scalar metadata (epoch, global_step) from .ckpt files
+    without loading gigabytes of weight tensors into memory.
+    """
+
+    def find_class(self, module, name):
+        if "Storage" in name or (module == "torch._utils" and name.startswith("_rebuild")):
+            return lambda *args, **kwargs: _TensorStub()
+        return super().find_class(module, name)
+
+    def persistent_load(self, pid):
+        return _TensorStub()
+
+
+def read_global_step(ckpt_path: Path) -> int:
+    """Read global_step from a checkpoint without loading tensors."""
+    with zipfile.ZipFile(ckpt_path) as zf:
+        pkl_name = next(n for n in zf.namelist() if n.endswith("data.pkl"))
+        with zf.open(pkl_name) as f:
+            data = _LazyUnpickler(f).load()
+    return data.get("global_step", -1)
 
 
 def inspect_checkpoint(ckpt_path, base_path=None, show_dtypes=False):
@@ -69,3 +100,15 @@ def inspect(paths, dtypes):
 
     for ckpt_path in ckpt_files:
         inspect_checkpoint(ckpt_path, base_paths.get(ckpt_path), dtypes)
+
+
+@click.command()
+@click.argument("path", type=click.Path(exists=True, file_okay=False, path_type=Path))
+def latest(path):
+    """Find the checkpoint with the most training steps under PATH."""
+    ckpt_files = list(path.rglob("*.ckpt"))
+    if not ckpt_files:
+        raise click.ClickException(f"No .ckpt files found under {path}")
+
+    best_path = max(ckpt_files, key=read_global_step)
+    print(best_path)

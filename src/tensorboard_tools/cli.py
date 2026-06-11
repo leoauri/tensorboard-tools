@@ -25,6 +25,7 @@ def tfevents_group():
 
 # Register checkpoint commands
 checkpoint_group.add_command(checkpoint.inspect, name="inspect")
+checkpoint_group.add_command(checkpoint.latest, name="latest")
 
 # Register tfevents commands
 tfevents_group.add_command(tfevents.inspect, name="inspect")
